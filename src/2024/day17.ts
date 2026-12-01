@@ -116,7 +116,7 @@ function device(reg: Registers, instructions: number[]) {
     return (pointer += 2);
   }
 
-  for (let i = 0; i < instructions.length; ) {
+  for (let i = 0; i < instructions.length;) {
     const ins = map[instructions[i]];
     const op = instructions[i + 1];
     i = doOperation(ins, op, i);

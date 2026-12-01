@@ -31,15 +31,15 @@ function log(u: unknown) {
 }
 
 const enum Kind {
-  'todo' = -2,
-  'error' = -1,
-  'five',
-  'four',
-  'full',
-  'three',
+  todo = -2,
+  error = -1,
+  five,
+  four,
+  full,
+  three,
   'two-pair',
-  'pair',
-  'high',
+  pair,
+  high,
 }
 
 type Hand = {

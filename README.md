@@ -1,7 +1,13 @@
 <!-- AOC TILES BEGIN -->
 <h1 align="center">
-  Advent of Code - 124/524 ⭐
+  Advent of Code - 126/552 ⭐
 </h1>
+<h1 align="center">
+  2026 - 2 ⭐ - TypeScript
+</h1>
+<a href="src/2026/day1.ts">
+  <img src=".aoc_tiles/tiles/2026/01.gif" width="161px">
+</a>
 <h1 align="center">
   2025 - 24 ⭐ - TypeScript
 </h1>

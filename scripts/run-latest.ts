@@ -2,7 +2,7 @@ import { promises as fs } from "fs"
 import path from "path"
 import { execSync } from "child_process"
 
-async function getLatestDay(): Promise<{ year: number; day: number }> {
+async function findDay(requested?: number): Promise<{ year: number; day: number }> {
   const now = new Date()
   const currentYear = now.getFullYear()
   const currentMonth = now.getMonth() + 1
@@ -18,6 +18,7 @@ async function getLatestDay(): Promise<{ year: number; day: number }> {
       const dayFiles = files
         .filter(f => f.match(/^day\d+\.ts$/))
         .map(f => parseInt(f.match(/^day(\d+)\.ts$/)![1]))
+        .filter(d => requested === undefined || d === requested)
         .sort((a, b) => b - a) // descending order
 
       if (dayFiles.length > 0) {
@@ -28,15 +29,22 @@ async function getLatestDay(): Promise<{ year: number; day: number }> {
     }
   }
 
-  throw new Error("No Advent of Code solutions found")
+  throw new Error(
+    requested === undefined
+      ? "No Advent of Code solutions found"
+      : `No solution found for day ${requested}`
+  )
 }
 
 async function main() {
   try {
-    const { year, day } = await getLatestDay()
-
     // Parse command line arguments (skip first 2 which are node and script path)
     const args = process.argv.slice(2)
+
+    // An optional day number picks that day; otherwise run the latest one
+    const dayArg = args.find(a => /^\d+$/.test(a))
+    const { year, day } = await findDay(dayArg ? Number(dayArg) : undefined)
+
     const useExample = args.includes('--example')
     const part1Only = args.includes('--part1')
     const part2Only = args.includes('--part2')

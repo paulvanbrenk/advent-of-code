@@ -1,54 +1,54 @@
 <!-- AOC TILES BEGIN -->
 <h1 align="center">
-  Advent of Code - 128/554 ⭐
+  Advent of Code - 128/576 ⭐
 </h1>
 <h1 align="center">
   2026 - 4 ⭐ - TypeScript
 </h1>
 <a href="src/2026/day1.ts">
-  <img src=".aoc_tiles/tiles/2026/01.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2026/01.gif" width="203px">
 </a>
 <a href="src/2026/day2.ts">
-  <img src=".aoc_tiles/tiles/2026/02.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2026/02.gif" width="203px">
 </a>
 <h1 align="center">
   2025 - 24 ⭐ - TypeScript
 </h1>
 <a href="src/2025/day1.ts">
-  <img src=".aoc_tiles/tiles/2025/01.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2025/01.gif" width="203px">
 </a>
 <a href="src/2025/day2.ts">
-  <img src=".aoc_tiles/tiles/2025/02.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2025/02.gif" width="203px">
 </a>
 <a href="src/2025/day3.ts">
-  <img src=".aoc_tiles/tiles/2025/03.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2025/03.gif" width="203px">
 </a>
 <a href="src/2025/day4.ts">
-  <img src=".aoc_tiles/tiles/2025/04.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2025/04.gif" width="203px">
 </a>
 <a href="src/2025/day5.ts">
-  <img src=".aoc_tiles/tiles/2025/05.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2025/05.gif" width="203px">
 </a>
 <a href="src/2025/day6.ts">
-  <img src=".aoc_tiles/tiles/2025/06.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2025/06.gif" width="203px">
 </a>
 <a href="src/2025/day7.ts">
-  <img src=".aoc_tiles/tiles/2025/07.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2025/07.gif" width="203px">
 </a>
 <a href="src/2025/day8.ts">
-  <img src=".aoc_tiles/tiles/2025/08.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2025/08.gif" width="203px">
 </a>
 <a href="src/2025/day9.ts">
-  <img src=".aoc_tiles/tiles/2025/09.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2025/09.gif" width="203px">
 </a>
 <a href="src/2025/day10.ts">
-  <img src=".aoc_tiles/tiles/2025/10.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2025/10.gif" width="203px">
 </a>
 <a href="src/2025/day11.ts">
-  <img src=".aoc_tiles/tiles/2025/11.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2025/11.gif" width="203px">
 </a>
 <a href="src/2025/day12.ts">
-  <img src=".aoc_tiles/tiles/2025/12.gif" width="161px">
+  <img src=".aoc_tiles/tiles/2025/12.gif" width="203px">
 </a>
 <h1 align="center">
   2024 - 50 ⭐ - TypeScript

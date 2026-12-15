@@ -4,6 +4,6 @@
   "compilerOptions": {
     "outDir": "build",
     "rootDir": ".",
-    "types": ["node", "dom"]
+    "types": ["node"]
   }
 }

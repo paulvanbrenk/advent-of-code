@@ -171,11 +171,15 @@ export function findAllInGrid(
 
 /**
  * Helper to print a grid (useful for debugging)
+ * @param options.spaced - put a space between columns and a blank line between rows
  */
-export function printGrid(grid: unknown[][]): void {
-  for (const row of grid) {
-    console.log(row.join(''));
-  }
+export function printGrid(
+  grid: unknown[][],
+  options: { spaced?: boolean } = {},
+): void {
+  const { spaced = false } = options;
+  const lines = grid.map((row) => row.join(spaced ? ' ' : ''));
+  console.log(lines.join(spaced ? '\n\n' : '\n'));
 }
 
 /**
@@ -187,6 +191,39 @@ export const DIRS_4 = [
   [1, 0],
   [0, -1],
 ] as const;
+
+/**
+ * Bit flags for encoding a set of 4-way directions in a single number
+ */
+export const DIR_BITS = {
+  left: 1,
+  up: 2,
+  right: 4,
+  down: 8,
+} as const;
+
+export type Direction = keyof typeof DIR_BITS;
+
+export const DIR_OFFSETS: Record<Direction, readonly [number, number]> = {
+  left: [0, -1],
+  up: [-1, 0],
+  right: [0, 1],
+  down: [1, 0],
+};
+
+/**
+ * Decodes a DIR_BITS bitmask into the directions it contains,
+ * with their [dRow, dCol] offsets
+ * @example directionsFromMask(DIR_BITS.up | DIR_BITS.right)
+ *   // [{ dir: 'up', offset: [-1, 0] }, { dir: 'right', offset: [0, 1] }]
+ */
+export function directionsFromMask(
+  mask: number,
+): { dir: Direction; offset: readonly [number, number] }[] {
+  return (Object.keys(DIR_BITS) as Direction[])
+    .filter((dir) => mask & DIR_BITS[dir])
+    .map((dir) => ({ dir, offset: DIR_OFFSETS[dir] }));
+}
 
 /**
  * Direction offsets for 8-way neighbors (including diagonals)

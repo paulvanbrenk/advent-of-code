@@ -111,5 +111,12 @@ printGrid(
 #.#
 ###`),
 );
+console.log('   spaced:');
+printGrid(
+  charGrid(`###
+#.#
+###`),
+  { spaced: true },
+);
 
 console.log('\nAll tests completed!');

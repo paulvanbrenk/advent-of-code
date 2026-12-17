@@ -3,63 +3,45 @@ import { readFile } from 'fs/promises';
 import { join } from 'path';
 import { charGrid, groups, findAllInGrid, DIRS_4 } from '../utils/input';
 import { Point2D } from '../utils/math';
+import { gridBfs } from '../utils/search';
 
 async function readInput(filename: string): Promise<string> {
   // Note: tsx provides __dirname even in ES modules
   return (await readFile(join(__dirname, filename), 'utf-8')).trim();
 }
 
-function bfs(grid: string[][], start: Point2D): number {
-  const seen = new Set<string>([`${start}`]);
-  const q: { p: Point2D; s: number }[] = [{ p: start, s: 0 }];
-  for (let i = 0; i < q.length; i++) {
-    const { p, s } = q[i];
-    const [r, c] = p;
-    if (grid[r][c] === 'S') return s;
-    for (const [dr, dc] of DIRS_4) {
-      const nr = r + dr;
-      const nc = c + dc;
-      if (grid[nr]?.[nc] === undefined || grid[nr][nc] === '#') continue;
-      const key = `${nr},${nc}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      q.push({ p: [nr, nc], s: s + 1 });
-    }
-  }
-  throw new Error(`no shelter reachable from ${start}`);
+const open = (cell: string) => cell !== '#';
+
+// Steps from every cell to its nearest shelter (Infinity if none reachable)
+function shelterDist(grid: string[][]): number[][] {
+  return gridBfs(grid, findAllInGrid(grid, 'S'), open).dist;
 }
 
 async function solvePart1(input: string): Promise<string | number> {
   let product = 1;
-  for (const r of groups(input)) {
-    const grid = charGrid(r);
-    const robots = findAllInGrid(grid, '@');
-    const regionTotal = robots.reduce((sum, robot) => sum + bfs(grid, robot), 0);
+  for (const region of groups(input)) {
+    const grid = charGrid(region);
+    const dist = shelterDist(grid);
+    const regionTotal = findAllInGrid(grid, '@').reduce((sum, [r, c]) => {
+      if (dist[r][c] === Infinity) {
+        throw new Error(`no shelter reachable from ${r},${c}`);
+      }
+      return sum + dist[r][c];
+    }, 0);
     product *= regionTotal;
   }
   return product;
 }
 
-function section(grid: string[][], start: Point2D): Point2D[] {
-  const seen = new Set<string>([`${start}`]);
-  const q: Point2D[] = [start];
-  for (let i = 0; i < q.length; i++) {
-    const [r, c] = q[i];
-    for (const [dr, dc] of DIRS_4) {
-      const nr = r + dr;
-      const nc = c + dc;
-      if (grid[nr]?.[nc] === undefined || grid[nr][nc] === '#') continue;
-      const key = `${nr},${nc}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      q.push([nr, nc]);
-    }
-  }
-  return q;
-}
-
-function robotTables(grid: string[][], robot: Point2D): { next: number[]; dist: number[] } {
-  const cells = section(grid, robot);
+// Index the robot's section (robot = index 0): next[i * 4 + d] is where a
+// move in direction d lands (itself if blocked), dist[i] the steps to the
+// nearest shelter (-1 if none)
+function robotTables(
+  grid: string[][],
+  robot: Point2D,
+  sDist: number[][],
+): { next: number[]; dist: number[] } {
+  const cells = gridBfs(grid, [robot], open).order;
   const index = new Map(cells.map((p, i) => [`${p}`, i]));
   const next: number[] = [];
   for (let i = 0; i < cells.length; i++) {
@@ -68,32 +50,19 @@ function robotTables(grid: string[][], robot: Point2D): { next: number[]; dist: 
       next[i * 4 + d] = index.get(`${r + dr},${c + dc}`) ?? i;
     });
   }
-  const dist = cells.map(() => -1);
-  const q: number[] = [];
-  cells.forEach(([r, c], i) => {
-    if (grid[r][c] === 'S') {
-      dist[i] = 0;
-      q.push(i);
-    }
-  });
-  for (let k = 0; k < q.length; k++) {
-    const i = q[k];
-    for (let d = 0; d < 4; d++) {
-      const j = next[i * 4 + d];
-      if (dist[j] === -1) {
-        dist[j] = dist[i] + 1;
-        q.push(j);
-      }
-    }
-  }
+  const dist = cells.map(([r, c]) =>
+    sDist[r][c] === Infinity ? -1 : sDist[r][c],
+  );
   return { next, dist };
 }
 
 function broadcastAStar(grid: string[][], robots: Point2D[]): number {
-  const tables = robots.map((r) => robotTables(grid, r));
+  const sDist = shelterDist(grid);
+  const tables = robots.map((r) => robotTables(grid, r, sDist));
   const h = (key: string) => {
     let m = 0;
-    for (let i = 0; i < key.length; i++) m = Math.max(m, tables[i].dist[key.charCodeAt(i)]);
+    for (let i = 0; i < key.length; i++)
+      m = Math.max(m, tables[i].dist[key.charCodeAt(i)]);
     return m;
   };
 
@@ -114,7 +83,8 @@ function broadcastAStar(grid: string[][], robots: Point2D[]): number {
       if (hk === 0) return g;
       for (let d = 0; d < 4; d++) {
         const codes: number[] = [];
-        for (let i = 0; i < key.length; i++) codes.push(tables[i].next[key.charCodeAt(i) * 4 + d]);
+        for (let i = 0; i < key.length; i++)
+          codes.push(tables[i].next[key.charCodeAt(i) * 4 + d]);
         const nk = String.fromCharCode(...codes);
         const ng = g + 1;
         if ((bestG.get(nk) ?? Infinity) <= ng) continue;

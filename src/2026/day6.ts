@@ -2,6 +2,7 @@
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 import { lines } from '../utils/input';
+import { bfs } from '../utils/search';
 
 async function readInput(filename: string): Promise<string> {
   // Note: tsx provides __dirname even in ES modules
@@ -29,25 +30,9 @@ function getMap(input: string) {
 async function solvePart1(input: string): Promise<string | number> {
   const lightMap = getMap(input);
 
-  const dist: Map<string, number> = new Map();
-  const q: string[] = [];
-  lightMap.forEach((v, k) => {
-    if (v.size < 4) {
-      q.push(k);
-      dist.set(k, 0);
-    }
-  });
-
-  while (q.length > 0) {
-    const c = q.shift() ?? 'A';
-    const d = dist.get(c) ?? 0;
-    for (let t of lightMap.get(c)!) {
-      if (!dist.has(t)) {
-        dist.set(t, d + 1);
-        q.push(t);
-      }
-    }
-  }
+  // Multi-source BFS from the edge lights (fewer than 4 neighbours)
+  const edges = [...lightMap.keys()].filter((k) => lightMap.get(k)!.size < 4);
+  const { dist } = bfs(edges, (c) => lightMap.get(c)!);
 
   const middle = [...dist].sort((x, y) => y[1] - x[1]);
 
@@ -62,28 +47,17 @@ async function solvePart2(
   const lightMap = getMap(input);
 
   // Distance from start to every light
-  function bfs(start: string): Map<string, number> {
-    const dist: Map<string, number> = new Map([[start, 0]]);
-    const q = [start];
-    while (q.length > 0) {
-      const c = q.shift()!;
-      const d = dist.get(c)!;
-      for (let t of lightMap.get(c)!) {
-        if (!dist.has(t)) {
-          dist.set(t, d + 1);
-          q.push(t);
-        }
-      }
-    }
-    return dist;
-  }
+  const distFrom = (start: string) =>
+    bfs([start], (c) => lightMap.get(c)!).dist;
 
   // Local grid coordinates: corner A at (0,0), corner B at (0,n)
   const n = Math.sqrt(lightMap.size) - 1;
-  const corners = [...lightMap.keys()].filter((k) => lightMap.get(k)!.size === 2);
-  const distA = bfs(corners[0]);
+  const corners = [...lightMap.keys()].filter(
+    (k) => lightMap.get(k)!.size === 2,
+  );
+  const distA = distFrom(corners[0]);
   const cornerB = corners.find((c) => distA.get(c) === n)!; // not the opposite corner (2n away)
-  const distB = bfs(cornerB);
+  const distB = distFrom(cornerB);
   const local = (id: string): number[] => {
     const dA = distA.get(id)!; // r + c
     const dB = distB.get(id)!; // r + (n - c)

@@ -1,12 +1,9 @@
 // Advent of Code 2026 - Day 12
 import { readFile } from 'fs/promises';
 import { join } from 'path';
-import {
-  charGrid,
-  DIRS_4,
-  forEachGridNeighbor,
-  groups,
-} from '../utils/input';
+import { Heap } from 'heap-js';
+import { charGrid, DIRS_4, groups } from '../utils/input';
+import { gridBfs } from '../utils/search';
 
 async function readInput(filename: string): Promise<string> {
   // Note: tsx provides __dirname even in ES modules
@@ -72,33 +69,14 @@ function doorPos(size: number, port: number): [number, number] {
   ][port] as [number, number];
 }
 
-// Plain BFS over '.' cells; returns distance grid (Infinity = unreachable)
-function bfs(grid: string[][], [sr, sc]: [number, number]): number[][] {
-  const dist = grid.map((row) => row.map(() => Infinity));
-  dist[sr][sc] = 0;
-  const queue: [number, number][] = [[sr, sc]];
-  for (let i = 0; i < queue.length; i++) {
-    const [r, c] = queue[i];
-    forEachGridNeighbor(
-      grid,
-      r,
-      c,
-      (nr, nc, cell) => {
-        if (cell === '.' && dist[nr][nc] === Infinity) {
-          dist[nr][nc] = dist[r][c] + 1;
-          queue.push([nr, nc]);
-        }
-      },
-      DIRS_4,
-    );
-  }
-  return dist;
-}
-
 function mundanePortDist(mundane: string[][]): PortDist {
   const size = mundane.length;
   return [0, 1, 2, 3].map((from) => {
-    const dist = bfs(mundane, doorPos(size, from));
+    const { dist } = gridBfs(
+      mundane,
+      [doorPos(size, from)],
+      (cell) => cell === '.',
+    );
     return [0, 1, 2, 3].map((to) => {
       const [r, c] = doorPos(size, to);
       return dist[r][c];
@@ -118,56 +96,10 @@ function formatPortDist(d: PortDist): string {
   return pairs.length ? pairs.join(' ') : '(dead)';
 }
 
-// Minimal binary min-heap keyed on priority
-class MinHeap<T> {
-  private items: { pri: number; value: T }[] = [];
-
-  get size(): number {
-    return this.items.length;
-  }
-
-  push(pri: number, value: T): void {
-    const a = this.items;
-    a.push({ pri, value });
-    let i = a.length - 1;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      if (a[p].pri <= a[i].pri) break;
-      [a[p], a[i]] = [a[i], a[p]];
-      i = p;
-    }
-  }
-
-  pop(): { pri: number; value: T } | undefined {
-    const a = this.items;
-    if (a.length === 0) return undefined;
-    const top = a[0];
-    const last = a.pop()!;
-    if (a.length > 0) {
-      a[0] = last;
-      let i = 0;
-      for (;;) {
-        const l = 2 * i + 1;
-        const r = l + 1;
-        let m = i;
-        if (l < a.length && a[l].pri < a[m].pri) m = l;
-        if (r < a.length && a[r].pri < a[m].pri) m = r;
-        if (m === i) break;
-        [a[m], a[i]] = [a[i], a[m]];
-        i = m;
-      }
-    }
-    return top;
-  }
-}
-
 // Level k of a room: its expand grid where each cell is a level k-1 block,
 // i.e. a 4-door node whose door-to-door costs come from `prev`.
 // Nodes are (row, col, port), encoded as (row * size + col) * 4 + port.
-function expandedPortDist(
-  room: Room,
-  prev: Map<string, PortDist>,
-): PortDist {
+function expandedPortDist(room: Room, prev: Map<string, PortDist>): PortDist {
   const grid = room.expand;
   const size = grid.length;
   const node = (r: number, c: number, p: number) => (r * size + c) * 4 + p;
@@ -181,18 +113,18 @@ function expandedPortDist(
   const dijkstra = (start: number): number[] => {
     const dist = new Array<number>(size * size * 4).fill(Infinity);
     dist[start] = 0;
-    const heap = new MinHeap<number>();
-    heap.push(0, start);
+    const heap = new Heap<[dist: number, node: number]>((a, b) => a[0] - b[0]);
+    heap.push([0, start]);
 
     const relax = (n: number, d: number) => {
       if (d < dist[n]) {
         dist[n] = d;
-        heap.push(d, n);
+        heap.push([d, n]);
       }
     };
 
-    while (heap.size > 0) {
-      const { pri: d, value: n } = heap.pop()!;
+    while (heap.length > 0) {
+      const [d, n] = heap.pop()!;
       if (d > dist[n]) continue;
       const p = n % 4;
       const cell = (n - p) / 4;

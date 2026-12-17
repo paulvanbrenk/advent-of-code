@@ -193,3 +193,23 @@ function solvePart2(input: string): number {
 console.log('Part 1:', solvePart1(input));
 console.log('Part 2:', solvePart2(input));
 ```
+
+## Search (`search.ts`)
+
+### `bfs<T, K>(starts, neighbors, key?): { dist: Map<K, number>; order: T[] }`
+
+Breadth-first search over any graph from one or more start nodes. Pass `key` when nodes aren't usable as Map keys directly (e.g. arrays).
+
+```typescript
+const { dist } = bfs([start], (node) => graph.get(node)!);
+```
+
+### `gridBfs(grid, starts, passable): { dist: number[][]; order: Point2D[] }`
+
+4-way breadth-first search on a grid. `dist` is Infinity where unreachable; `order` lists the reached cells, starts first.
+
+```typescript
+const { dist } = gridBfs(grid, findAllInGrid(grid, 'S'), (cell) => cell !== '#');
+```
+
+For Dijkstra / priority queues, use `Heap` from `heap-js`.
